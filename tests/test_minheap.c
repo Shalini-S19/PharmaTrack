@@ -38,6 +38,21 @@ int main() {
 
     assert(heap.size == 2);
     assert(getMin(&heap).medicineID == 101);
+    // Test medicine update
+m3.expiryDate = (Date){1, 1, 2027};
+
+assert(updateHeapMedicine(&heap, m3));
+assert(getMin(&heap).medicineID == 103);
+
+// Test deletion by medicine ID
+assert(removeHeapByID(&heap, 103));
+assert(heap.size == 1);
+assert(getMin(&heap).medicineID == 101);
+
+// Test deletion of a non-existing medicine
+assert(!removeHeapByID(&heap, 999));
+
+printf("\nUpdate and deletion tests passed!\n");
 
     printf("\nALL MIN HEAP TESTS PASSED!\n");
 
