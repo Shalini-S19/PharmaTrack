@@ -53,7 +53,29 @@ assert(getMin(&heap).medicineID == 101);
 assert(!removeHeapByID(&heap, 999));
 
 printf("\nUpdate and deletion tests passed!\n");
+// Test empty heap
+MinHeap emptyHeap;
+initializeHeap(&emptyHeap);
 
+assert(emptyHeap.size == 0);
+assert(getMin(&emptyHeap).medicineID == 0);
+assert(deleteMin(&emptyHeap).medicineID == 0);
+
+// Test heap capacity
+MinHeap fullHeap;
+initializeHeap(&fullHeap);
+
+Medicine testMedicine = {200, "TestMed", "Tablet", 10, 1.0,
+                         {1, 1, 2028}};
+
+for (int i = 0; i < MAX_HEAP_SIZE; i++) {
+    testMedicine.medicineID = 200 + i;
+    assert(insertHeap(&fullHeap, testMedicine));
+}
+
+assert(!insertHeap(&fullHeap, testMedicine));
+
+printf("\nEdge-case tests passed!\n");
     printf("\nALL MIN HEAP TESTS PASSED!\n");
 
     return 0;
