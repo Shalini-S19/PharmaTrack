@@ -2,7 +2,7 @@
 #include "minheap.h"
 
 // Compare expiry dates
-int compareDates(Date a, Date b) {
+static int compareDates(Date a, Date b) {
 
     if (a.year != b.year)
         return a.year - b.year;
@@ -19,7 +19,7 @@ void initializeHeap(MinHeap *heap) {
 }
 
 // Swap two medicines
-void swap(Medicine *a, Medicine *b) {
+static void swap(Medicine *a, Medicine *b) {
     Medicine temp = *a;
     *a = *b;
     *b = temp;
