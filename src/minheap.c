@@ -12,7 +12,6 @@ static int compareDates(Date a, Date b) {
 
     return a.day - b.day;
 }
-
 // Initialize Min Heap
 void initializeHeap(MinHeap *heap) {
     heap->size = 0;
@@ -120,7 +119,6 @@ int removeHeapByID(MinHeap *heap, int medicineID) {
 
     int index = -1;
 
-    // Find medicine
     for (int i = 0; i < heap->size; i++) {
         if (heap->medicines[i].medicineID == medicineID) {
             index = i;
@@ -131,33 +129,12 @@ int removeHeapByID(MinHeap *heap, int medicineID) {
     if (index == -1)
         return 0;
 
-    // Replace with last element
     heap->medicines[index] = heap->medicines[heap->size - 1];
     heap->size--;
 
-    // Restore heap property
-    if (index < heap->size) {
-
-        int parent = (index - 1) / 2;
-
-        if (index > 0 &&
-            compareDates(heap->medicines[index].expiryDate,
-                         heap->medicines[parent].expiryDate) < 0) {
-            while (index > 0) {
-                parent = (index - 1) / 2;
-
-                if (compareDates(heap->medicines[index].expiryDate,
-                                 heap->medicines[parent].expiryDate) < 0) {
-                    swap(&heap->medicines[index],
-                         &heap->medicines[parent]);
-                    index = parent;
-                } else {
-                    break;
-                }
-            }
-        } else {
-            heapify(heap, index);
-        }
+    // Rebuild heap
+    for (int i = (heap->size / 2) - 1; i >= 0; i--) {
+        heapify(heap, i);
     }
 
     return 1;
