@@ -12,6 +12,28 @@ Node *inventoryHead = NULL;
 
 MinHeap expiryHeap;
 HashEntry medicineTable[TABLE_SIZE];
+// Validate medicine expiry date
+int isValidDate(Date date) {
+
+  if (date.year < 1 || date.month < 1 || date.month > 12)
+        return 0;
+
+    int daysInMonth[] = {
+        31, 28, 31, 30, 31, 30,
+        31, 31, 30, 31, 30, 31
+    };
+
+    // Check leap year
+    if ((date.year % 400 == 0) ||
+        (date.year % 4 == 0 && date.year % 100 != 0)) {
+        daysInMonth[1] = 29;
+    }
+
+    if (date.day < 1 || date.day > daysInMonth[date.month - 1])
+        return 0;
+
+    return 1;
+}
 
 // Add a new medicine
 void addNewMedicine() {
@@ -34,17 +56,31 @@ void addNewMedicine() {
     printf("Category: ");
     scanf("%29s", medicine.category);
 
-    printf("Quantity: ");
-    scanf("%d", &medicine.quantity);
+   printf("Quantity: ");
+scanf("%d", &medicine.quantity);
 
-    printf("Price: ");
-    scanf("%f", &medicine.price);
+if (medicine.quantity <= 0) {
+    printf("\nQuantity must be greater than zero!\n");
+    return;
+}
+
+printf("Price: ");
+scanf("%f", &medicine.price);
+
+if (medicine.price <= 0) {
+    printf("\nPrice must be greater than zero!\n");
+    return;
+}
 
     printf("Expiry Date (DD MM YYYY): ");
     scanf("%d %d %d",
           &medicine.expiryDate.day,
           &medicine.expiryDate.month,
           &medicine.expiryDate.year);
+          if (!isValidDate(medicine.expiryDate)) {
+    printf("\nInvalid expiry date! Please enter a valid date.\n");
+    return;
+}
 
     insertMedicine(&inventoryHead, medicine);
 
