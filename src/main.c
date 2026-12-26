@@ -1,0 +1,197 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "medicine.h"
+#include "inventory.h"
+#include "hashing.h"
+#include "minheap.h"
+#include "dashboard.h"
+
+Node *inventoryHead = NULL;
+
+MinHeap expiryHeap;
+HashEntry medicineTable[TABLE_SIZE];
+
+// Add a new medicine
+void addNewMedicine() {
+
+    Medicine medicine;
+
+    printf("\n--- ADD NEW MEDICINE ---\n");
+
+    printf("Medicine ID: ");
+    scanf("%d", &medicine.medicineID);
+
+    if (findMedicine(inventoryHead, medicine.medicineID) != NULL) {
+        printf("\nMedicine ID already exists!\n");
+        return;
+    }
+
+    printf("Medicine Name (no spaces): ");
+    scanf("%49s", medicine.medicineName);
+
+    printf("Category: ");
+    scanf("%29s", medicine.category);
+
+    printf("Quantity: ");
+    scanf("%d", &medicine.quantity);
+
+    printf("Price: ");
+    scanf("%f", &medicine.price);
+
+    printf("Expiry Date (DD MM YYYY): ");
+    scanf("%d %d %d",
+          &medicine.expiryDate.day,
+          &medicine.expiryDate.month,
+          &medicine.expiryDate.year);
+
+    insertMedicine(&inventoryHead, medicine);
+
+    Node *newNode = findMedicine(inventoryHead, medicine.medicineID);
+
+    if (newNode == NULL) {
+        printf("\nCould not add medicine to inventory!\n");
+        return;
+    }
+
+    if (!insertHash(medicineTable, newNode)) {
+        deleteMedicine(&inventoryHead, medicine.medicineID);
+        printf("\nHash table is full. Medicine not added!\n");
+        return;
+    }
+
+    if (!insertHeap(&expiryHeap, medicine)) {
+        deleteHash(medicineTable, medicine.medicineID);
+        deleteMedicine(&inventoryHead, medicine.medicineID);
+        printf("\nExpiry heap is full. Medicine not added!\n");
+        return;
+    }
+
+    printf("\nMedicine added successfully!\n");
+}
+
+// Search medicine using hashing
+void searchMedicine() {
+
+    int id;
+
+    printf("\nEnter Medicine ID: ");
+    scanf("%d", &id);
+
+    Node *result = searchHash(medicineTable, id);
+
+    if (result != NULL) {
+        printf("\nMedicine Found!\n");
+        printf("ID: %d\n", result->data.medicineID);
+        printf("Name: %s\n", result->data.medicineName);
+        printf("Quantity: %d\n", result->data.quantity);
+        printf("Expiry: %02d/%02d/%04d\n",
+               result->data.expiryDate.day,
+               result->data.expiryDate.month,
+               result->data.expiryDate.year);
+    }
+    else {
+        printf("\nMedicine not found!\n");
+    }
+}
+
+// Delete medicine from all data structures
+void deleteMedicineRecord() {
+
+    int id;
+
+    printf("\nEnter Medicine ID to delete: ");
+    scanf("%d", &id);
+
+    Node *result = searchHash(medicineTable, id);
+
+    if (result == NULL) {
+        printf("\nMedicine not found!\n");
+        return;
+    }
+
+    deleteHash(medicineTable, id);
+    removeHeapByID(&expiryHeap, id);
+    deleteMedicine(&inventoryHead, id);
+
+    printf("\nMedicine deleted successfully!\n");
+}
+
+// Main menu
+int main() {
+
+    int choice;
+
+    initializeHeap(&expiryHeap);
+    initializeHashTable(medicineTable);
+
+    do {
+
+        printf("\n================================");
+        printf("\n       PHARMATRACK SYSTEM");
+        printf("\n================================");
+        printf("\n1. Add Medicine");
+        printf("\n2. Display Inventory");
+        printf("\n3. Search Medicine");
+        printf("\n4. Delete Medicine");
+        printf("\n5. View Expiry Priority Queue");
+        printf("\n6. Dashboard");
+        printf("\n7. Expired Medicines");
+        printf("\n8. Expiring Soon");
+        printf("\n9. Generate Inventory Report");
+        printf("\n0. Exit");
+
+        printf("\n\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+
+            case 1:
+                addNewMedicine();
+                break;
+
+            case 2:
+                displayMedicines(inventoryHead);
+                break;
+
+            case 3:
+                searchMedicine();
+                break;
+
+            case 4:
+                deleteMedicineRecord();
+                break;
+
+            case 5:
+                displayHeap(&expiryHeap);
+                break;
+
+            case 6:
+                displayDashboard(inventoryHead, &expiryHeap);
+                break;
+
+            case 7:
+                displayExpiredMedicines(inventoryHead);
+                break;
+
+            case 8:
+                displayExpiringSoon(inventoryHead);
+                break;
+
+            case 9:
+                generateInventoryReport(inventoryHead);
+                break;
+
+            case 0:
+                printf("\nThank you for using PharmaTrack!\n");
+                break;
+
+            default:
+                printf("\nInvalid choice! Try again.\n");
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
