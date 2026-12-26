@@ -78,6 +78,24 @@ void displayExpiryStatus(Medicine medicine) {
     else
         printf("\nStatus: SAFE (%d days remaining)\n", days);
 }
+void displayInventoryWithStatus() {
+
+    if (inventoryHead == NULL) {
+        printf("\nInventory is empty!\n");
+        return;
+    }
+
+    Node *current = inventoryHead;
+
+    printf("\n--- INVENTORY WITH EXPIRY STATUS ---\n");
+
+    while (current != NULL) {
+        printf("\nMedicine ID: %d", current->data.medicineID);
+        displayExpiryStatus(current->data);
+
+        current = current->next;
+    }
+}
 // Add a new medicine
 void addNewMedicine() {
 
@@ -150,7 +168,6 @@ if (medicine.price <= 0) {
     printf("\nMedicine added successfully!\n");
     displayExpiryStatus(medicine);
 }
-
 
 // Search medicine using hashing
 void searchMedicine() {
@@ -233,9 +250,8 @@ int main() {
                 break;
 
             case 2:
-                displayMedicines(inventoryHead);
-                break;
-
+                 displayInventoryWithStatus();
+                 break;
             case 3:
                 searchMedicine();
                 break;
