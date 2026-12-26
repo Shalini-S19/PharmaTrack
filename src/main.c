@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include <time.h>
 #include "medicine.h"
 #include "inventory.h"
 #include "hashing.h"
@@ -34,7 +34,50 @@ int isValidDate(Date date) {
 
     return 1;
 }
+// Calculate days remaining until medicine expiry
+int daysUntilExpiry(Date expiryDate) {
 
+    time_t currentTime = time(NULL);
+    struct tm *today = localtime(&currentTime);
+
+    if (today == NULL)
+        return -1;
+
+    struct tm current = *today;
+
+    current.tm_hour = 0;
+    current.tm_min = 0;
+    current.tm_sec = 0;
+
+    struct tm expiry = {0};
+
+    expiry.tm_mday = expiryDate.day;
+    expiry.tm_mon = expiryDate.month - 1;
+    expiry.tm_year = expiryDate.year - 1900;
+
+    time_t currentDate = mktime(&current);
+    time_t expiryTime = mktime(&expiry);
+
+    if (currentDate == (time_t)-1 || expiryTime == (time_t)-1)
+        return -1;
+
+    double difference = difftime(expiryTime, currentDate);
+
+    return (int)(difference / 86400.0 + (difference >= 0 ? 0.5 : -0.5));
+}
+void displayExpiryStatus(Medicine medicine) {
+
+    int days = daysUntilExpiry(medicine.expiryDate);
+
+    printf("\nMedicine: %s", medicine.medicineName);
+
+    if (days < 0)
+        printf("\nStatus: EXPIRED (%d days ago)\n", -days);
+    else if (days <= 30)
+        printf("\nStatus: EXPIRING SOON (%d days remaining)\n", days);
+    else
+        printf("\nStatus: SAFE (%d days remaining)\n", days);
+}
 // Add a new medicine
 void addNewMedicine() {
 
@@ -105,7 +148,9 @@ if (medicine.price <= 0) {
     }
 
     printf("\nMedicine added successfully!\n");
+    displayExpiryStatus(medicine);
 }
+
 
 // Search medicine using hashing
 void searchMedicine() {
