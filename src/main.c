@@ -12,6 +12,11 @@ Node *inventoryHead = NULL;
 
 MinHeap expiryHeap;
 HashEntry medicineTable[TABLE_SIZE];
+// Clear invalid input from the keyboard buffer
+void clearInputBuffer() {
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF);
+}
 // Validate medicine expiry date
 int isValidDate(Date date) {
 
@@ -63,7 +68,7 @@ int daysUntilExpiry(Date expiryDate) {
 
     double difference = difftime(expiryTime, currentDate);
 
-    return (int)(difference / 86400.0 + (difference >= 0 ? 0.5 : -0.5));
+    return (int)(difference / 86400.0);
 }
 void displayExpiryStatus(Medicine medicine) {
 
@@ -73,6 +78,8 @@ void displayExpiryStatus(Medicine medicine) {
 
     if (days < 0)
         printf("\nStatus: EXPIRED (%d days ago)\n", -days);
+    else if (days == 0)
+        printf("\nStatus: EXPIRES TODAY!\n");
     else if (days <= 30)
         printf("\nStatus: EXPIRING SOON (%d days remaining)\n", days);
     else
@@ -130,8 +137,11 @@ void addNewMedicine() {
 
     printf("\n--- ADD NEW MEDICINE ---\n");
 
-    printf("Medicine ID: ");
-    scanf("%d", &medicine.medicineID);
+   // Clear invalid input from the keyboard buffer
+void clearInputBuffer() {
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF);
+}
 
     if (findMedicine(inventoryHead, medicine.medicineID) != NULL) {
         printf("\nMedicine ID already exists!\n");
@@ -139,13 +149,27 @@ void addNewMedicine() {
     }
 
     printf("Medicine Name (no spaces): ");
-    scanf("%49s", medicine.medicineName);
 
-    printf("Category: ");
-    scanf("%29s", medicine.category);
+if (scanf("%49s", medicine.medicineName) != 1) {
+    printf("\nInvalid medicine name!\n");
+    clearInputBuffer();
+    return;
+}
 
-   printf("Quantity: ");
-scanf("%d", &medicine.quantity);
+printf("Category: ");
+
+if (scanf("%29s", medicine.category) != 1) {
+    printf("\nInvalid category!\n");
+    clearInputBuffer();
+    return;
+}
+  printf("Quantity: ");
+
+if (scanf("%d", &medicine.quantity) != 1) {
+    printf("\nInvalid input! Quantity must be a number.\n");
+    clearInputBuffer();
+    return;
+}
 
 if (medicine.quantity <= 0) {
     printf("\nQuantity must be greater than zero!\n");
@@ -153,18 +177,34 @@ if (medicine.quantity <= 0) {
 }
 
 printf("Price: ");
-scanf("%f", &medicine.price);
+
+if (scanf("%f", &medicine.price) != 1) {
+    printf("\nInvalid input! Price must be a number.\n");
+    clearInputBuffer();
+    return;
+}
 
 if (medicine.price <= 0) {
     printf("\nPrice must be greater than zero!\n");
     return;
 }
 
-    printf("Expiry Date (DD MM YYYY): ");
-    scanf("%d %d %d",
+   printf("Expiry Date (DD MM YYYY): ");
+
+if (scanf("%d %d %d",
           &medicine.expiryDate.day,
           &medicine.expiryDate.month,
-          &medicine.expiryDate.year);
+          &medicine.expiryDate.year) != 3) {
+
+    printf("\nInvalid input! Enter the date using numbers (DD MM YYYY).\n");
+    clearInputBuffer();
+    return;
+}
+
+if (!isValidDate(medicine.expiryDate)) {
+    printf("\nInvalid expiry date! Please enter a valid date.\n");
+    return;
+}
           if (!isValidDate(medicine.expiryDate)) {
     printf("\nInvalid expiry date! Please enter a valid date.\n");
     return;
@@ -269,8 +309,12 @@ int main() {
         printf("\n0. Exit");
 
         printf("\n\nEnter your choice: ");
-        scanf("%d", &choice);
 
+        if (scanf("%d", &choice) != 1) {
+            printf("\nInvalid input! Please enter a number.\n");
+            clearInputBuffer();
+            continue;
+}
         switch (choice) {
 
             case 1:
