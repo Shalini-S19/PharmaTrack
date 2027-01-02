@@ -78,6 +78,33 @@ void displayExpiryStatus(Medicine medicine) {
     else
         printf("\nStatus: SAFE (%d days remaining)\n", days);
 }
+// Display alert for the nearest-expiring medicine
+void displayNearestExpiryAlert() {
+
+    if (expiryHeap.size == 0) {
+        printf("\nNo medicines available for expiry alerts!\n");
+        return;
+    }
+
+    Medicine medicine = getMin(&expiryHeap);
+
+    int days = daysUntilExpiry(medicine.expiryDate);
+
+    printf("\n========== EXPIRY ALERT ==========\n");
+    printf("Medicine: %s\n", medicine.medicineName);
+    printf("Medicine ID: %d\n", medicine.medicineID);
+
+    if (days < 0)
+        printf("ALERT: MEDICINE EXPIRED %d DAYS AGO!\n", -days);
+    else if (days == 0)
+        printf("ALERT: MEDICINE EXPIRES TODAY!\n");
+    else if (days <= 30)
+        printf("ALERT: MEDICINE EXPIRING IN %d DAYS!\n", days);
+    else
+        printf("Status: SAFE - %d DAYS REMAINING\n", days);
+
+    printf("==================================\n");
+}
 void displayInventoryWithStatus() {
 
     if (inventoryHead == NULL) {
@@ -234,6 +261,7 @@ int main() {
         printf("\n3. Search Medicine");
         printf("\n4. Delete Medicine");
         printf("\n5. View Expiry Priority Queue");
+        printf("\n10. Nearest Expiry Alert");
         printf("\n6. Dashboard");
         printf("\n7. Expired Medicines");
         printf("\n8. Expiring Soon");
@@ -282,6 +310,9 @@ int main() {
 
             case 0:
                 printf("\nThank you for using PharmaTrack!\n");
+                break;
+            case 10:
+                displayNearestExpiryAlert();
                 break;
 
             default:
