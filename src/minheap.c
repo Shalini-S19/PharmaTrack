@@ -1,16 +1,19 @@
 #include <stdio.h>
 #include "minheap.h"
 
-// Compare expiry dates
-static int compareDates(Date a, Date b) {
+// Compare medicines by expiry date
+static int compareMedicines(Medicine a, Medicine b) {
 
-    if (a.year != b.year)
-        return a.year - b.year;
+    if (a.expiryDate.year != b.expiryDate.year)
+        return a.expiryDate.year - b.expiryDate.year;
 
-    if (a.month != b.month)
-        return a.month - b.month;
+    if (a.expiryDate.month != b.expiryDate.month)
+        return a.expiryDate.month - b.expiryDate.month;
 
-    return a.day - b.day;
+    if (a.expiryDate.day != b.expiryDate.day)
+        return a.expiryDate.day - b.expiryDate.day;
+
+    return a.medicineID - b.medicineID;
 }
 // Initialize Min Heap
 void initializeHeap(MinHeap *heap) {
@@ -38,8 +41,8 @@ int insertHeap(MinHeap *heap, Medicine medicine) {
 
         int parent = (i - 1) / 2;
 
-        if (compareDates(heap->medicines[i].expiryDate,
-                         heap->medicines[parent].expiryDate) < 0) {
+        if (compareMedicines(heap->medicines[i],
+                     heap->medicines[parent]) < 0) {
 
             swap(&heap->medicines[i],
                  &heap->medicines[parent]);
@@ -72,16 +75,16 @@ void heapify(MinHeap *heap, int index) {
     int left = 2 * index + 1;
     int right = 2 * index + 2;
 
-    if (left < heap->size &&
-        compareDates(heap->medicines[left].expiryDate,
-                     heap->medicines[smallest].expiryDate) < 0) {
+   if (left < heap->size &&
+    compareMedicines(heap->medicines[left],
+                     heap->medicines[smallest]) < 0) {
 
         smallest = left;
     }
 
-    if (right < heap->size &&
-        compareDates(heap->medicines[right].expiryDate,
-                     heap->medicines[smallest].expiryDate) < 0) {
+   if (right < heap->size &&
+    compareMedicines(heap->medicines[right],
+                     heap->medicines[smallest]) < 0) {
 
         smallest = right;
     }

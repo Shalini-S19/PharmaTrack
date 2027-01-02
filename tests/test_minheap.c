@@ -74,8 +74,54 @@ for (int i = 0; i < MAX_HEAP_SIZE; i++) {
 }
 
 assert(!insertHeap(&fullHeap, testMedicine));
+// Test updating a non-existing medicine
+Medicine unknownMedicine = {
+    999, "Unknown", "Tablet", 10, 1.0, {1, 1, 2028}
+};
 
+assert(!updateHeapMedicine(&heap, unknownMedicine));
+
+// Test removing medicine from an empty heap
+assert(!removeHeapByID(&emptyHeap, 999));
+
+// Test deleting the only medicine
+MinHeap singleHeap;
+initializeHeap(&singleHeap);
+
+Medicine singleMedicine = {
+    301, "SingleMed", "Tablet", 10, 2.0, {15, 5, 2028}
+};
+
+assert(insertHeap(&singleHeap, singleMedicine));
+assert(singleHeap.size == 1);
+
+Medicine lastRemoved = deleteMin(&singleHeap);
+
+assert(lastRemoved.medicineID == 301);
+assert(singleHeap.size == 0);
+
+printf("\nAdditional edge-case tests passed!\n");
 printf("\nEdge-case tests passed!\n");
+// Test medicines with identical expiry dates
+MinHeap tieHeap;
+initializeHeap(&tieHeap);
+
+Medicine tie1 = {501, "MedicineA", "Tablet", 10, 2.0,
+                 {15, 6, 2027}};
+
+Medicine tie2 = {502, "MedicineB", "Tablet", 10, 2.0,
+                 {15, 6, 2027}};
+
+Medicine tie3 = {503, "MedicineC", "Tablet", 10, 2.0,
+                 {15, 6, 2027}};
+
+assert(insertHeap(&tieHeap, tie2));
+assert(insertHeap(&tieHeap, tie1));
+assert(insertHeap(&tieHeap, tie3));
+
+assert(getMin(&tieHeap).medicineID == 501);
+
+printf("\nEqual expiry date priority test passed!\n");
     printf("\nALL MIN HEAP TESTS PASSED!\n");
 
     return 0;
